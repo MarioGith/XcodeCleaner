@@ -18,8 +18,8 @@ mkdir -p "$BUILD_DIR"
 # Build release binary
 swift build -c release --arch arm64 --arch x86_64
 
-# Get the binary path
-BINARY=".build/release/$APP_NAME"
+# Get the binary path (universal build goes to .build/apple/Products/Release/)
+BINARY=".build/apple/Products/Release/$APP_NAME"
 if [ ! -f "$BINARY" ]; then
     echo "❌ Binary not found at $BINARY"
     exit 1
@@ -35,6 +35,12 @@ cp "$BINARY" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 # Copy resources
 if [ -d "Sources/$APP_NAME/Resources" ]; then
     cp -R "Sources/$APP_NAME/Resources/"* "$APP_BUNDLE/Contents/Resources/" 2>/dev/null || true
+fi
+
+# Copy SPM resource bundle
+SPM_BUNDLE=".build/apple/Products/Release/${APP_NAME}_${APP_NAME}.bundle"
+if [ -d "$SPM_BUNDLE" ]; then
+    cp -R "$SPM_BUNDLE" "$APP_BUNDLE/Contents/Resources/"
 fi
 
 # Write PkgInfo
